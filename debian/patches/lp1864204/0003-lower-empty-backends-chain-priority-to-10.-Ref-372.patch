@@ -1,0 +1,28 @@
+From 12b086b7cdffde0ef21c766b8ad6afcd54e18ea1 Mon Sep 17 00:00:00 2001
+From: Dan Streetman <ddstreet@canonical.com>
+Date: Fri, 21 Feb 2020 11:39:45 -0500
+Subject: [PATCH 3/3] lower empty backends/chain priority to -10.  Ref #372
+Bug: https://github.com/jaraco/keyring/issues/372
+Bug-Ubuntu: https://bugs.launchpad.net/ubuntu/+source/python-keyring/+bug/1864204
+Origin: upstream, https://github.com/jaraco/keyring/pull/424
+
+---
+ keyring/backends/chainer.py | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+--- a/keyring/backends/chainer.py
++++ b/keyring/backends/chainer.py
+@@ -23,9 +23,11 @@ class ChainerBackend(backend.KeyringBack
+     @classmethod
+     def priority(cls):
+         """
+-        High-priority if there are backends to chain, otherwise 0.
++        If there are backends to chain, high priority
++        Otherwise very low priority since our operation when empty
++        is the same as null.
+         """
+-        return 10 * (len(cls.backends) > 1)
++        return 10 if len(cls.backends) > 1 else -10
+ 
+     @properties.ClassProperty
+     @classmethod

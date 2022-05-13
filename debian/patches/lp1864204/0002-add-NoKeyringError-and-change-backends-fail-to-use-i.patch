@@ -1,10 +1,6 @@
-From 8cd86e52adde979c7d14ff5e15b855e6b3d5029a Mon Sep 17 00:00:00 2001
 From: Dan Streetman <ddstreet@canonical.com>
 Date: Fri, 21 Feb 2020 10:14:28 -0500
 Subject: [PATCH 2/3] add NoKeyringError and change backends/fail to use it
-Bug: https://github.com/jaraco/keyring/issues/372
-Bug-Ubuntu: https://bugs.launchpad.net/ubuntu/+source/python-keyring/+bug/1864204
-Origin: upstream, https://github.com/jaraco/keyring/pull/424
 
 ---
  keyring/backends/fail.py | 5 +++--
@@ -39,7 +35,7 @@ index d1cf612..d0bfb16 100644
  
      set_password = delete_password = get_password
 diff --git a/keyring/errors.py b/keyring/errors.py
-index a0cff4e..7dc83ed 100644
+index a96614e..ef7e135 100644
 --- a/keyring/errors.py
 +++ b/keyring/errors.py
 @@ -29,6 +29,11 @@ class KeyringLocked(KeyringError):
@@ -54,6 +50,3 @@ index a0cff4e..7dc83ed 100644
  class ExceptionRaisedContext:
      """
      An exception-trapping context that indicates whether an exception was
--- 
-2.25.1
-

@@ -1,46 +1,35 @@
 Source: python-keyring
 Priority: optional
 Section: python
-Maintainer: Debian Python Modules Team <python-modules-team@lists.alioth.debian.org>
-Uploaders: Carl Chenet <chaica@debian.org>,
-           Dmitry Shachnev <mitya57@debian.org>
-Build-Depends: debhelper-compat (= 12),
-               dh-python (>= 2.20160609~),
-               python-all (>= 2.6.6-0),
-               python-setuptools (>= 34.4),
-               python-setuptools-scm (>= 1.15.0),
+Maintainer: OpenKylin Developers <packaging@lists.openkylin.top>
+Build-Depends: debhelper-compat (= 13),
+               dh-python,
+               pybuild-plugin-pyproject,
                python3-all,
-               python3-setuptools (>= 34.4),
-               python3-setuptools-scm (>= 1.15.0)
-Standards-Version: 4.5.0
+               python3-setuptools (>= 56),
+               python3-setuptools-scm (>= 3.4.1),
+               python3-toml
+Rules-Requires-Root: no
+Standards-Version: 4.6.1
 Homepage: https://github.com/jaraco/keyring
-Vcs-Git: https://salsa.debian.org/python-team/modules/python-keyring.git
-Vcs-Browser: https://salsa.debian.org/python-team/modules/python-keyring
+Vcs-Git: https://gitee.com/openkylin/python-keyring.git
+Vcs-Browser: https://gitee.com/openkylin/python-keyring
 
-Package: python-keyring
+Package: python3-keyring
 Architecture: all
-Depends: python-entrypoints, ${misc:Depends}, ${python:Depends}
-Suggests: gnome-keyring, libkf5wallet-bin, python-dbus, python-keyrings.alt
-Breaks: kupfer (<< 0+v208-0),
-        python-keyrings.alt (<< 3.1),
-        python-mini-buildd (<< 1.0.0~gamma.3),
-        python-wheel (<< 0.27)
+Depends: python3-importlib-metadata (>= 3.6),
+         python3-jaraco.classes,
+         python3-jeepney (>= 0.4.2),
+         python3-secretstorage (>= 3.2),
+         ${misc:Depends},
+         ${python3:Depends}
+Suggests: gir1.2-secret-1,
+          gnome-keyring,
+          libkf5wallet-bin,
+          python3-dbus,
+          python3-gi,
+          python3-keyrings.alt
 Description: store and access your passwords safely
  The Python keyring library provides an easy way to access the system
  keyring service (e.g Gnome-Keyring, KWallet) from Python.
  It can be used in any application that needs safe password storage.
-
-Package: python3-keyring
-Architecture: all
-Depends: python3-entrypoints,
-         python3-secretstorage,
-         ${misc:Depends},
-         ${python3:Depends}
-Suggests: gnome-keyring, libkf5wallet-bin, python3-dbus, python3-keyrings.alt
-Breaks: python3-keyrings.alt (<< 3.1), python3-wheel (<< 0.27)
-Description: store and access your passwords safely - Python 3 version of the package
- The Python keyring library provides an easy way to access the system
- keyring service (e.g Gnome-Keyring, KWallet) from Python.
- It can be used in any application that needs safe password storage.
- .
- This is the Python 3 version of the package.

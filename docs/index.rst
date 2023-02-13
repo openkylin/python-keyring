@@ -1,5 +1,5 @@
-Welcome to keyring documentation!
-=================================
+Welcome to |project| documentation!
+===================================
 
 .. include:: ../README.rst 
 
@@ -8,8 +8,24 @@ Welcome to keyring documentation!
 
    history
 
+.. tidelift-referral-banner::
 
 .. automodule:: keyring
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: keyring.backend
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: keyring.core
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: keyring.credentials
     :members:
     :undoc-members:
     :show-inheritance:

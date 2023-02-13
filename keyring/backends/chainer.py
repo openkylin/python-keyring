@@ -3,10 +3,9 @@ Keyring Chainer - iterates over other viable backends to
 discover passwords in each.
 """
 
-from __future__ import absolute_import
-
 from .. import backend
-from ..util import properties
+from .._compat import properties
+from . import fail
 
 
 class ChainerBackend(backend.KeyringBackend):
@@ -19,28 +18,30 @@ class ChainerBackend(backend.KeyringBackend):
     # until other backends have been constructed
     viable = True
 
-    @properties.ClassProperty
-    @classmethod
+    @properties.classproperty
     def priority(cls):
         """
         If there are backends to chain, high priority
         Otherwise very low priority since our operation when empty
         is the same as null.
         """
-        return 10 if len(cls.backends) > 1 else -10
+        return 10 if len(cls.backends) > 1 else (fail.Keyring.priority - 1)
 
-    @properties.ClassProperty
-    @classmethod
+    @properties.classproperty
     def backends(cls):
         """
         Discover all keyrings for chaining.
         """
-        allowed = (
-            keyring
-            for keyring in filter(backend._limit, backend.get_all_keyring())
-            if not isinstance(keyring, ChainerBackend)
-            and keyring.priority > 0
-        )
+
+        def allow(keyring):
+            limit = backend._limit or bool
+            return (
+                not isinstance(keyring, ChainerBackend)
+                and limit(keyring)
+                and keyring.priority > 0
+            )
+
+        allowed = filter(allow, backend.get_all_keyring())
         return sorted(allowed, key=backend.by_priority, reverse=True)
 
     def get_password(self, service, username):

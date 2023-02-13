@@ -1,9 +1,7 @@
-# Used by pyinstaller to expose hidden imports
+"""
+Hook used by pyinstaller to expose hidden imports.
+"""
 
-import entrypoints
+from keyring.py310compat import metadata
 
-
-hiddenimports = [
-    ep.module_name
-    for ep in entrypoints.get_group_all('keyring.backends')
-]
+hiddenimports = [ep.value for ep in metadata.entry_points(group='keyring.backends')]

@@ -1,3 +1,9 @@
+python-keyring (23.9.3-ok1) yangtze; urgency=medium
+
+  * Update upstream version.
+
+ -- sufang <sufang@kylinos.cn>  Mon, 13 Feb 2023 14:30:57 +0800
+
 python-keyring (18.0.1-ok1) yangtze; urgency=medium
 
   * Build for openKylin.

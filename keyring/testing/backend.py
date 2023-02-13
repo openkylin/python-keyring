@@ -4,16 +4,13 @@
 Common test functionality for backends.
 """
 
-from __future__ import unicode_literals
-
+import os
 import string
 
 import pytest
 
 from .util import random_string
 from keyring import errors
-
-__metaclass__ = type
 
 # unicode only characters
 # Sourced from The Quick Brown Fox... Pangrams
@@ -34,16 +31,17 @@ def is_ascii_printable(s):
 
 
 class BackendBasicTests:
-    """Test for the keyring's basic functions. password_set and password_get
-    """
+    """Test for the keyring's basic functions. password_set and password_get"""
 
     DIFFICULT_CHARS = string.whitespace + string.punctuation
 
-    def setUp(self):
+    @pytest.fixture(autouse=True)
+    def _init_properties(self, request):
         self.keyring = self.init_keyring()
         self.credentials_created = set()
+        request.addfinalizer(self.cleanup)
 
-    def tearDown(self):
+    def cleanup(self):
         for item in self.credentials_created:
             self.keyring.delete_password(*item)
 
@@ -113,8 +111,11 @@ class BackendBasicTests:
         self.check_set_get(service, username, password)
 
     def test_unicode_and_ascii_chars(self):
-        source = (random_string(10, UNICODE_CHARS) + random_string(10)
-                  + random_string(10, self.DIFFICULT_CHARS))
+        source = (
+            random_string(10, UNICODE_CHARS)
+            + random_string(10)
+            + random_string(10, self.DIFFICULT_CHARS)
+        )
         password = random_string(20, source)
         username = random_string(20, source)
         service = random_string(20, source)
@@ -156,3 +157,16 @@ class BackendBasicTests:
             ('user1', 'password1'),
             ('user2', 'password2'),
         )
+
+    def test_set_properties(self, monkeypatch):
+        env = dict(KEYRING_PROPERTY_FOO_BAR='fizz buzz', OTHER_SETTING='ignore me')
+        monkeypatch.setattr(os, 'environ', env)
+        self.keyring.set_properties_from_env()
+        assert self.keyring.foo_bar == 'fizz buzz'
+
+    def test_new_with_properties(self):
+        alt = self.keyring.with_properties(foo='bar')
+        assert alt is not self.keyring
+        assert alt.foo == 'bar'
+        with pytest.raises(AttributeError):
+            self.keyring.foo

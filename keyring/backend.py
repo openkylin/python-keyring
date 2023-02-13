@@ -2,19 +2,17 @@
 Keyring implementation support
 """
 
-from __future__ import absolute_import
-
+import os
 import abc
 import logging
 import operator
+import copy
 
-import entrypoints
+from typing import Optional
 
+from .py310compat import metadata
 from . import credentials, errors, util
-from .util import properties
-from .py27compat import add_metaclass, filter
-
-__metaclass__ = type
+from ._compat import properties
 
 log = logging.getLogger(__name__)
 
@@ -28,8 +26,9 @@ class KeyringBackendMeta(abc.ABCMeta):
     A metaclass that's both an ABCMeta and a type that keeps a registry of
     all (non-abstract) types.
     """
+
     def __init__(cls, name, bases, dict):
-        super(KeyringBackendMeta, cls).__init__(name, bases, dict)
+        super().__init__(name, bases, dict)
         if not hasattr(cls, '_classes'):
             cls._classes = set()
         classes = cls._classes
@@ -37,11 +36,13 @@ class KeyringBackendMeta(abc.ABCMeta):
             classes.add(cls)
 
 
-@add_metaclass(KeyringBackendMeta)
-class KeyringBackend:
+class KeyringBackend(metaclass=KeyringBackendMeta):
     """The abstract base class of the keyring, every backend must implement
     this interface.
     """
+
+    def __init__(self):
+        self.set_properties_from_env()
 
     # @abc.abstractproperty
     def priority(cls):
@@ -60,12 +61,11 @@ class KeyringBackend:
         suitable, but a priority of one or greater is recommended.
         """
 
-    @properties.ClassProperty
-    @classmethod
+    @properties.classproperty
     def viable(cls):
         with errors.ExceptionRaisedContext() as exc:
             cls.priority
-        return not bool(exc)
+        return not exc
 
     @classmethod
     def get_viable_backends(cls):
@@ -74,8 +74,7 @@ class KeyringBackend:
         """
         return filter(operator.attrgetter('viable'), cls._classes)
 
-    @properties.ClassProperty
-    @classmethod
+    @properties.classproperty
     def name(cls):
         """
         The keyring name, suitable for display.
@@ -88,40 +87,43 @@ class KeyringBackend:
 
     def __str__(self):
         keyring_class = type(self)
-        return ("%s.%s (priority: %g)" % (keyring_class.__module__,
-                                          keyring_class.__name__,
-                                          keyring_class.priority))
+        return "{}.{} (priority: {:g})".format(
+            keyring_class.__module__, keyring_class.__name__, keyring_class.priority
+        )
 
     @abc.abstractmethod
-    def get_password(self, service, username):
-        """Get password of the username for the service
-        """
+    def get_password(self, service: str, username: str) -> Optional[str]:
+        """Get password of the username for the service"""
         return None
 
     @abc.abstractmethod
-    def set_password(self, service, username, password):
+    def set_password(self, service: str, username: str, password: str) -> None:
         """Set password for the username of the service.
 
         If the backend cannot store passwords, raise
-        NotImplementedError.
+        PasswordSetError.
         """
         raise errors.PasswordSetError("reason")
 
     # for backward-compatibility, don't require a backend to implement
     #  delete_password
     # @abc.abstractmethod
-    def delete_password(self, service, username):
+    def delete_password(self, service: str, username: str) -> None:
         """Delete the password for the username of the service.
 
-        If the backend cannot store passwords, raise
-        NotImplementedError.
+        If the backend cannot delete passwords, raise
+        PasswordDeleteError.
         """
         raise errors.PasswordDeleteError("reason")
 
     # for backward-compatibility, don't require a backend to implement
     #  get_credential
     # @abc.abstractmethod
-    def get_credential(self, service, username):
+    def get_credential(
+        self,
+        service: str,
+        username: Optional[str],
+    ) -> Optional[credentials.Credential]:
         """Gets the username and password for the service.
         Returns a Credential instance.
 
@@ -133,33 +135,43 @@ class KeyringBackend:
         if username is not None:
             password = self.get_password(service, username)
             if password is not None:
-                return credentials.SimpleCredential(
-                    username,
-                    password,
-                )
+                return credentials.SimpleCredential(username, password)
         return None
+
+    def set_properties_from_env(self):
+        """For all KEYRING_PROPERTY_* env var, set that property."""
+
+        def parse(item):
+            key, value = item
+            pre, sep, name = key.partition('KEYRING_PROPERTY_')
+            return sep and (name.lower(), value)
+
+        props = filter(None, map(parse, os.environ.items()))
+        for name, value in props:
+            setattr(self, name, value)
+
+    def with_properties(self, **kwargs):
+        alt = copy.copy(self)
+        vars(alt).update(kwargs)
+        return alt
 
 
 class Crypter:
-    """Base class providing encryption and decryption
-    """
+    """Base class providing encryption and decryption"""
 
     @abc.abstractmethod
     def encrypt(self, value):
-        """Encrypt the value.
-        """
+        """Encrypt the value."""
         pass
 
     @abc.abstractmethod
     def decrypt(self, value):
-        """Decrypt the value.
-        """
+        """Decrypt the value."""
         pass
 
 
 class NullCrypter(Crypter):
-    """A crypter that does nothing
-    """
+    """A crypter that does nothing"""
 
     def encrypt(self, value):
         return value
@@ -173,29 +185,25 @@ def _load_plugins():
     Locate all setuptools entry points by the name 'keyring backends'
     and initialize them.
     Any third-party library may register an entry point by adding the
-    following to their setup.py::
+    following to their setup.cfg::
 
-        entry_points = {
-            'keyring.backends': [
-                'plugin_name = mylib.mymodule:initialize_func',
-            ],
-        },
+        [options.entry_points]
+        keyring.backends =
+            plugin_name = mylib.mymodule:initialize_func
 
     `plugin_name` can be anything, and is only used to display the name
     of the plugin at initialization time.
 
     `initialize_func` is optional, but will be invoked if callable.
     """
-    group = 'keyring.backends'
-    entry_points = entrypoints.get_group_all(group=group)
-    for ep in entry_points:
+    for ep in metadata.entry_points(group='keyring.backends'):
         try:
-            log.info('Loading %s', ep.name)
+            log.debug('Loading %s', ep.name)
             init_func = ep.load()
             if callable(init_func):
                 init_func()
         except Exception:
-            log.exception("Error initializing plugin %s." % ep)
+            log.exception(f"Error initializing plugin {ep}.")
 
 
 @util.once
@@ -208,3 +216,41 @@ def get_all_keyring():
     viable_classes = KeyringBackend.get_viable_backends()
     rings = util.suppress_exceptions(viable_classes, exceptions=TypeError)
     return list(rings)
+
+
+class SchemeSelectable:
+    """
+    Allow a backend to select different "schemes" for the
+    username and service.
+
+    >>> backend = SchemeSelectable()
+    >>> backend._query('contoso', 'alice')
+    {'username': 'alice', 'service': 'contoso'}
+    >>> backend._query('contoso')
+    {'service': 'contoso'}
+    >>> backend.scheme = 'KeePassXC'
+    >>> backend._query('contoso', 'alice')
+    {'UserName': 'alice', 'Title': 'contoso'}
+    >>> backend._query('contoso', 'alice', foo='bar')
+    {'UserName': 'alice', 'Title': 'contoso', 'foo': 'bar'}
+    """
+
+    scheme = 'default'
+    schemes = dict(
+        default=dict(username='username', service='service'),
+        KeePassXC=dict(username='UserName', service='Title'),
+    )
+
+    def _query(self, service, username=None, **base):
+        scheme = self.schemes[self.scheme]
+        return dict(
+            {
+                scheme['username']: username,
+                scheme['service']: service,
+            }
+            if username is not None
+            else {
+                scheme['service']: service,
+            },
+            **base,
+        )

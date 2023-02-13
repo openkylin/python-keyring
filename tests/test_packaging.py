@@ -1,4 +1,5 @@
-import pkg_resources
+from keyring import backend
+from keyring.py310compat import metadata
 
 
 def test_entry_point():
@@ -6,10 +7,14 @@ def test_entry_point():
     Keyring provides exactly one 'keyring' console script
     that's a callable.
     """
-    eps = pkg_resources.iter_entry_points('console_scripts')
-    ep, = (
-        ep
-        for ep in eps
-        if ep.name == 'keyring'
-    )
-    assert callable(ep.resolve())
+    matches = metadata.entry_points(group='console_scripts', name='keyring')
+    (script,) = matches
+    assert callable(script.load())
+
+
+def test_missing_metadata(monkeypatch):
+    """
+    _load_plugins should pass when keyring metadata is missing.
+    """
+    monkeypatch.setattr(metadata, 'entry_points', metadata.EntryPoints().select)
+    backend._load_plugins()

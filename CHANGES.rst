@@ -1,8 +1,318 @@
+v23.9.3
+-------
+
+* #596: Add workaround for devpi_client hook with wrapped implementation.
+
+v23.9.2
+-------
+
+* #597: Fixed wrong name in compatibility logic for ``properties``
+  (masked by the compatibility fallback).
+
+v23.9.1
+-------
+
+* #593: Restore ``keyring.util.properties`` with deprecation warning for
+  backward compatibility.
+
+v23.9.0
+-------
+
+* #588: Project now depends on ``jaraco.classes`` for class property support.
+
+v23.8.2
+-------
+
+* #581: Corrected regression in ``libsecret`` tests (``.collection`` property).
+
+v23.8.1
+-------
+
+* #587: Fix regression in ``libsecret``.
+
+v23.8.0
+-------
+
+* #448: ``SecretService`` and ``libsecret`` backends now support a
+  new ``SelectableScheme``, allowing the keys for "username" and
+  "service" to be overridden for compatibility with other schemes
+  such as KeePassXC.
+
+* Introduced a new ``.with_properties`` method on backends to
+  produce a new keyring with different properties. Use for example
+  to get a keyring with a different ``keychain`` (macOS) or
+  ``scheme`` (SecretService/libsecret). e.g.::
+
+    keypass = keyring.get_keyring().with_properties(scheme='KeePassXC')
+
+* ``.with_keychain`` method on macOS is superseded by ``.with_properties``
+  and so is now deprecated.
+
+v23.7.0
+-------
+
+* #582: Suppress KeyringErrors for devpi client.
+
+v23.6.0
+-------
+
+* #575: Only require ``importlib_metadata`` on older Pythons.
+* #579: Add ``.with_keychain`` method on macOS for easy reference
+  to alternate keychains.
+
+v23.5.1
+-------
+
+* The correct config root is now used on Windows.
+
+v23.5.0
+-------
+
+* Require Python 3.7 or later.
+
+v23.4.1
+-------
+
+* #551: Fixed docs warnings.
+
+v23.4.0
+-------
+
+* #549: EnvironCredential now allows for equality
+  comparison.
+
+v23.3.0
+-------
+
+* #529: macOS backend is no longer viable if the API module
+  cannot be loaded. Prevents "symbol not found" errors on
+  macOS 11 (Big Sur) and later when a "universal2" binary
+  is not used (available for Python 3.8.7 and later).
+
+* #547: Tests no longer attempt to run macOS backends even
+  on macOS when the backend is non-viable.
+
+* #542: Change get_credential to return generic Credential.
+
+v23.2.1
+-------
+
+* #530: In libsecret tests, use a session collection to
+  allow tests to pass on Debian.
+
+v23.2.0
+-------
+
+* #521: Add libsecret backend.
+
+v23.1.0
+-------
+
+* #519: macOS backend APIs updated to newer, non-legacy
+  APIs.
+
+v23.0.1
+-------
+
+* #504: Better error with invalid parameter to init_keyring.
+* #505: Nicer documentation for headless Docker.
+
+v23.0.0
+-------
+
+* Backends now all invoke ``set_properties_from_env`` on
+  self in the initializer. Derived backends should be sure
+  to invoke ``super().__init__()``.
+
+v22.4.0
+-------
+
+* Use new entry points API from importlib_metadata 3.6.
+
+v22.3.0
+-------
+
+* Added redundant type declarations for accessor functions
+  in ``keyring.core``.
+
+v22.2.0
+-------
+
+* #487: Restored ``Keyring`` in ``OS_X`` module with
+  deprecation warning for users specifying the backend by
+  name.
+
+v22.1.0
+-------
+
+* Added type declaration for ``keyring.core.get_keyring()``.
+
+v22.0.1
+-------
+
+* #486: Restored ``keyring.backends.OS_X`` module (with no
+  functionality) to mask errors when older keyring versions
+  are present until underlying issue is addressed and available
+  in importlib_metadata.
+
+v22.0.0
+-------
+
+* Renamed macOS backend from ``OS_X`` to ``macOS``.
+  Any users specifying the backend by name will need to
+  use the new name ``keyring.backends.macOS``.
+
+v21.8.0
+-------
+
+* #438: For better interoperability with other
+  applications, ``Windows`` backend now attempts to
+  decode passwords using UTF-8 if UTF-16 decoding fails.
+  Passwords are still stored as UTF-16.
+
+v21.7.0
+-------
+
+* #437: Package now declares typing support.
+
+v21.6.0
+-------
+
+* #403: Keyring no longer eagerly initializes the backend
+  on import, but instead defers the backend initialization
+  until a keyring is accessed. Any callers reliant on this
+  early initialization behavior may need to call
+  ``keyring.core.init_backend()`` to explicitly initialize
+  the detected backend.
+
+v21.5.0
+-------
+
+* #474: SecretService and KWallet backends are now
+  disabled if the relevant names are not available on
+  D-Bus. Keyring should now be much more responsive
+  in these environments.
+
+* #463: Fixed regression in KWallet ``get_credential``
+  where a simple string was returned instead of a
+  SimpleCredential.
+
+v21.4.0
+-------
+
+* #431: KWallet backend now supports ``get_credential``.
+
+v21.3.1
+-------
+
+* #445: Suppress errors when ``sys.argv`` is not
+  a list of at least one element.
+
+v21.3.0
+-------
+
+* #440: Keyring now honors XDG_CONFIG_HOME as
+  ``~/.config``.
+* #452: SecretService ``get_credential`` now returns
+  ``None`` for unmatched query.
+
+v21.2.1
+-------
+
+* #426: Restored lenience on startup when entry point
+  metadata is missing.
+* #423: Avoid RecursionError when initializing backends
+  when a limit is supplied.
+
+v21.2.0
+-------
+
+* #372: Chainer now deterministically resolves at a lower
+  priority than the Fail keyring (when there are no backends
+  to chain).
+* #372: Fail keyring now raises a ``NoKeyringError`` for
+  easier selectability.
+* #405: Keyring now logs at DEBUG rather than INFO during
+  backend startup.
+
+v21.1.1
+-------
+
+* Refreshed package metadata.
+
+v21.1.0
+-------
+
+* #380: In SecretService backend, close connections after
+  using them.
+
+v21.0.0
+-------
+
+* Require Python 3.6 or later.
+
+v20.0.1
+-------
+
+* #417: Fix TypeError when backend fails to initialize.
+
+v20.0.0
+-------
+
+* Extracted ``keyring.testing`` package to contain supporting
+  functionality for plugin backends. ``keyring.tests`` has been
+  removed from the package.
+
+v19.3.0
+-------
+
+* Switch to `importlib.metadata
+  <https://docs.python.org/3/library/importlib.metadata.html>`_
+  for loading entry points. Removes one dependency on Python 3.8.
+
+* Added new ``KeyringBackend.set_properties_from_env``.
+
+* #382: Add support for alternate persistence scopes for Windows
+  backend. Set ``.persist`` to "local machine" or "session"
+  to enable the alternate scopes or "enterprise" to use the
+  default scope.
+
+* #404: Improve import times when a backend is specifically
+  configured by lazily calling ``get_all_keyring``.
+
+19.2.0
+------
+
+* Add support for get_credential() with the SecretService backend.
+
+19.1.0
+------
+
+* #369: macOS Keyring now honors a ``KEYCHAIN_PATH``
+  environment variable. If set, Keyring will use that
+  keychain instead of the default.
+
+19.0.2
+------
+
+* Refresh package skeleton.
+* Adopt `black <https://pypi.org/project/black>`_ code style.
+
+19.0.1
+------
+
+* Merge with 18.0.1.
+
 18.0.1
 ------
 
 * #386: ExceptionInfo no longer retains a reference to the
   traceback.
+
+19.0.0
+------
+
+* #383: Drop support for EOL Python 2.7 - 3.4.
 
 18.0.0
 ------
@@ -236,7 +546,7 @@ with a major version bump.
 10.3.1
 ------
 
-* #266: Use private compatibity model rather than six to
+* #266: Use private compatibility model rather than six to
   avoid the dependency.
 
 10.3
@@ -262,7 +572,7 @@ with a major version bump.
   for identifying each backend to users.
 
 10.0.2
------
+------
 
 * #247: Restored console script.
 

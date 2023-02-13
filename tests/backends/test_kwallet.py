@@ -1,11 +1,11 @@
-import unittest
+import pytest
 
 from keyring.backends import kwallet
-from ..test_backend import BackendBasicTests
+from keyring.testing.backend import BackendBasicTests
 
 
-@unittest.skipUnless(kwallet.DBusKeyring.viable, "KWallet5 unavailable")
-class DBusKWalletTestCase(BackendBasicTests, unittest.TestCase):
+@pytest.mark.skipif(not kwallet.DBusKeyring.viable, reason="KWallet5 unavailable")
+class TestDBusKWallet(BackendBasicTests):
 
     # Remove '@' from service name as this is not supported in service names
     # '@' will cause troubles during migration of kwallet entries
@@ -14,7 +14,7 @@ class DBusKWalletTestCase(BackendBasicTests, unittest.TestCase):
     def init_keyring(self):
         return kwallet.DBusKeyring()
 
-    def tearDown(self):
+    def cleanup(self):
         for item in self.credentials_created:
             # Suppress errors, as only one pre/post migration item will be
             # present
@@ -34,51 +34,46 @@ class DBusKWalletTestCase(BackendBasicTests, unittest.TestCase):
             username = username + '@' + service
             service = 'Python'
 
-        super(
-            DBusKWalletTestCase,
-            self).set_password(
-            service,
-            username,
-            password)
+        super().set_password(service, username, password)
 
     def check_set_get(self, service, username, password):
         keyring = self.keyring
 
         # for the non-existent password
-        self.assertEqual(keyring.get_password(service, username), None)
+        assert keyring.get_password(service, username) is None
 
         # common usage
         self.set_password(service, username, password, True)
         # re-init keyring to force migration
         self.keyring = keyring = self.init_keyring()
         ret_password = keyring.get_password(service, username)
-        self.assertEqual(
-            ret_password, password,
+        assert ret_password == password, (
             "Incorrect password for username: '%s' "
             "on service: '%s'. '%s' != '%s'"
-            % (service, username, ret_password, password))
+            % (service, username, ret_password, password),
+        )
 
         # for the empty password
         self.set_password(service, username, "", True)
         # re-init keyring to force migration
         self.keyring = keyring = self.init_keyring()
         ret_password = keyring.get_password(service, username)
-        self.assertEqual(
-            ret_password, "",
+        assert ret_password == "", (
             "Incorrect password for username: '%s' "
-            "on service: '%s'. '%s' != '%s'"
-            % (service, username, ret_password, ""))
+            "on service: '%s'. '%s' != '%s'" % (service, username, ret_password, ""),
+        )
         ret_password = keyring.get_password('Python', username + '@' + service)
-        self.assertEqual(
-            ret_password, None,
+        assert ret_password is None, (
             "Not 'None' password returned for username: '%s' "
             "on service: '%s'. '%s' != '%s'. Passwords from old "
             "folder should be deleted during migration."
-            % (service, username, ret_password, None))
+            % (service, username, ret_password, None),
+        )
 
 
-@unittest.skipUnless(kwallet.DBusKeyringKWallet4.viable,
-                     "KWallet4 unavailable")
-class DBusKWallet4TestCase(DBusKWalletTestCase):
+@pytest.mark.skipif(
+    not kwallet.DBusKeyringKWallet4.viable, reason="KWallet4 unavailable"
+)
+class TestDBusKWallet4(TestDBusKWallet):
     def init_keyring(self):
         return kwallet.DBusKeyringKWallet4()

@@ -4,6 +4,7 @@
 
 export PYBUILD_DISABLE=test
 export SETUPTOOLS_SCM_IGNORE_VCS_ROOTS=$(CURDIR)
+export SETUPTOOLS_USE_DISTUTILS=stdlib
 
 %:
 	dh $@ --with python3 --buildsystem pybuild

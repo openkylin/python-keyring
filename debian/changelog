@@ -1,3 +1,9 @@
+python-keyring (23.9.3-ok3) yangtze; urgency=medium
+
+  * Modify debian/control.
+
+ -- sufang <sufang@kylinos.cn>  Tue, 21 Mar 2023 16:34:41 +0800
+
 python-keyring (23.9.3-ok2) yangtze; urgency=medium
 
   * Fix command 'install' has no such option 'install_layout'.

@@ -20,7 +20,7 @@ Architecture: all
 Depends: python3-importlib-metadata (>= 3.6),
          python3-jaraco.classes,
          python3-jeepney (>= 0.4.2),
-         python3-secretstorage (>= 3.2),
+         python3-secretstorage,
          ${misc:Depends},
          ${python3:Depends}
 Suggests: gir1.2-secret-1,

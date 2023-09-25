@@ -1,3 +1,9 @@
+python-keyring (23.9.3-ok4) yangtze; urgency=medium
+
+  * fix bug #188001 【openKylin软件包源码扫描】python-keyring 源码含有ubuntu信息 
+
+ -- sufang <sufang@kylinos.cn>  Mon, 25 Sep 2023 15:11:37 +0800
+
 python-keyring (23.9.3-ok3) yangtze; urgency=medium
 
   * Modify debian/control.

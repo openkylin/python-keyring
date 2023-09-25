@@ -1,13 +1,14 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Source: https://github.com/jaraco/keyring
+Upstream-Name: keyring
 
 Files: *
-Copyright: 2010-2018, Jason R. Coombs <jaraco@jaraco.com>
+Copyright: 2010-2022, Jason R. Coombs <jaraco@jaraco.com>
 License: PSF-2 or Expat
 
 Files: debian/*
 Copyright: 2009-2012, Carl Chenet <chaica@debian.org>
-           2013-2018, Dmitry Shachnev <mitya57@debian.org>
+           2013-2022, Dmitry Shachnev <mitya57@debian.org>
 License: GPL-3
 
 License: PSF-2

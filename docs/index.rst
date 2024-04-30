@@ -1,7 +1,11 @@
 Welcome to |project| documentation!
 ===================================
 
-.. include:: ../README.rst 
+.. sidebar-links::
+   :home:
+   :pypi:
+
+.. include:: ../README.rst
 
 .. toctree::
    :maxdepth: 1
